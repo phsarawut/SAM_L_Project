@@ -16,6 +16,7 @@
 #define HOST_CMD_BG_BEGIN 0x10u
 #define HOST_CMD_BG_DATA  0x11u
 #define HOST_CMD_BG_END   0x12u
+#define HOST_CMD_SET_CLOCK_COLOR 0x20u
 #define HOST_CMD_PING     0x7Fu
 
 #define HOST_STATUS_OK          0x00u
@@ -171,6 +172,20 @@ static void handle_background_end(uint16_t length)
     }
 }
 
+static void handle_set_clock_color(const uint8_t *payload, uint16_t length)
+{
+    uint16_t color;
+
+    if (length != 2u) {
+        send_ack(HOST_CMD_SET_CLOCK_COLOR, HOST_STATUS_BAD_LENGTH);
+        return;
+    }
+
+    color = ((uint16_t)payload[0] << 8u) | payload[1];
+    display_app_set_clock_color(color);
+    send_ack(HOST_CMD_SET_CLOCK_COLOR, HOST_STATUS_OK);
+}
+
 void protocol_handle_frame(uint8_t command, uint8_t *payload, uint16_t length)
 {
     rx_frame_count++;
@@ -188,6 +203,9 @@ void protocol_handle_frame(uint8_t command, uint8_t *payload, uint16_t length)
         break;
     case HOST_CMD_BG_END:
         handle_background_end(length);
+        break;
+    case HOST_CMD_SET_CLOCK_COLOR:
+        handle_set_clock_color(payload, length);
         break;
     case HOST_CMD_PING:
         send_ack(HOST_CMD_PING, HOST_STATUS_OK);

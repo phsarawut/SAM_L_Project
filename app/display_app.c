@@ -22,10 +22,11 @@ typedef enum {
 } display_state_t;
 
 #define COLOR_BLACK   0x0000u
-#define COLOR_DIM     0x0841u
 #define COLOR_GREEN   0x07E0u
 #define COLOR_CYAN    0x07FFu
 #define COLOR_WHITE   0xFFFFu
+
+static uint16_t display_clock_color = COLOR_GREEN;
 
 #define SEG_A 0x01u
 #define SEG_B 0x02u
@@ -105,7 +106,7 @@ static uint8_t digit_segments(uint8_t digit)
 
 static void draw_segment(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t on)
 {
-    st7789_fill_rect(x, y, width, height, on ? COLOR_GREEN : COLOR_DIM);
+    st7789_fill_rect(x, y, width, height, on ? display_clock_color : COLOR_BLACK);
 }
 
 static void draw_digit(uint16_t x, uint16_t y, uint8_t digit)
@@ -148,13 +149,13 @@ static void draw_digit_small(uint16_t x, uint16_t y, uint8_t digit)
 
 static void draw_colon(uint16_t x, uint16_t y)
 {
-    st7789_fill_rect(x, (uint16_t)(y + 18u), 6u, 6u, COLOR_CYAN);
-    st7789_fill_rect(x, (uint16_t)(y + 42u), 6u, 6u, COLOR_CYAN);
+    st7789_fill_rect(x, (uint16_t)(y + 18u), 6u, 6u, display_clock_color);
+    st7789_fill_rect(x, (uint16_t)(y + 42u), 6u, 6u, display_clock_color);
 }
 
 static void draw_dash_small(uint16_t x, uint16_t y)
 {
-    st7789_fill_rect(x, (uint16_t)(y + 16u), 10u, 3u, COLOR_CYAN);
+    st7789_fill_rect(x, (uint16_t)(y + 16u), 10u, 3u, display_clock_color);
 }
 
 static uint16_t draw_two_digits_small(uint16_t x, uint16_t y, uint8_t value)
@@ -231,6 +232,12 @@ static uint8_t redraw_clock_requested = 1u;
 int display_app_ready(void)
 {
     return state == DISPLAY_STATE_RUN;
+}
+
+void display_app_set_clock_color(uint16_t rgb565)
+{
+    display_clock_color = rgb565;
+    redraw_clock_requested = 1u;
 }
 
 int display_app_background_begin(uint16_t width, uint16_t height)

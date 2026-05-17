@@ -1,11 +1,12 @@
 # Prompt สำหรับให้ ChatGPT สร้างแอป Lazarus Pascal บน macOS
 
-ช่วยสร้างโปรแกรม Desktop ด้วย Lazarus / Free Pascal บน macOS สำหรับคุยกับบอร์ด Microchip SAM L21 Xplained Pro ผ่าน EDBG Virtual COM Port โดยใช้ serial port
+ช่วยสร้างโปรแกรม Desktop ด้วย Lazarus / Free Pascal บน macOS สำหรับคุยกับบอร์ด Microchip SAM L21 Xplained Pro ผ่าน TARGET USB CDC ACM โดยใช้ serial port
 
 รายละเอียดฝั่ง MCU:
 - Board: ATSAML21-XPRO-B / ATSAML21J18B
-- Serial: EDBG Virtual COM, 115200 baud, 8N1
-- สำคัญ: ต้องเปิด DTR ของ serial port ด้วย ไม่อย่างนั้น EDBG จะไม่ปล่อย UART ไปยัง MCU
+- Serial: TARGET USB CDC ACM ของ ATSAML21J18B โดยตรง เช่น `/dev/cu.usbmodem000000011`
+- ไม่ใช้ EDBG Virtual COM แล้ว
+- ไม่ต้องใช้ DTR เพื่อ enable transport
 - จอ: ST7789 compatible, resolution 320x240, MCU รับรูปเป็น RGB565 big-endian เท่านั้น ไม่รับ PNG โดยตรง
 
 สิ่งที่แอปต้องทำ:
@@ -18,6 +19,8 @@
 7. แปลง pixel เป็น RGB565 big-endian
 8. ปุ่ม “Send Background” ส่งรูปไปยัง MCU ทีละ chunk และแสดง progress bar
 9. รอ ACK จาก MCU หลังส่งทุก command/chunk ถ้าไม่ได้ ACK ให้ timeout และแจ้ง error
+10. เพิ่ม UI สำหรับเลือกสีตัวเลขนาฬิกา เช่น color button/color dialog หรือ preset swatches
+11. ปุ่ม “Set Clock Color” ส่งสีตัวเลขไปยัง MCU ด้วย command `$20`
 
 Serial protocol:
 - Frame format:
@@ -45,6 +48,13 @@ Commands:
   - แนะนำส่งครั้งละ 256 bytes = 128 pixels
 - `CMD_BG_END = $12`
   - payload empty
+- `CMD_SET_CLOCK_COLOR = $20`
+  - payload 2 bytes RGB565 big-endian
+  - ใช้เปลี่ยนสีตัวเลขเวลา, วันที่, colon และขีดคั่นวันที่
+  - ตัวอย่างสีเขียว: `07 E0`
+  - ตัวอย่างสีขาว: `FF FF`
+  - ตัวอย่างสีแดง: `F8 00`
+  - MCU ตอบ ACK command `$A0`
 - `CMD_PING = $7F`
   - payload empty ใช้ทดสอบการเชื่อมต่อ
 
@@ -64,5 +74,6 @@ payload[i+1] := rgb565 and $FF;
 ขอให้สร้าง Lazarus project ที่ใช้งานได้จริงบน macOS:
 - ระบุ dependency สำหรับ serial port library ที่แนะนำ เช่น Synaser / LazSerial หรือวิธีใช้ FPC serial ที่เหมาะกับ macOS
 - มี form UI: port combo, refresh, connect, sync time, load png, send background, progress bar, log memo
-- เขียนโค้ด Pascal ให้ครบ: open serial, set DTR, build frame, checksum, send frame, read ACK frame, convert PNG to RGB565, chunk sender
+- เพิ่ม UI เลือกสีนาฬิกาและส่ง command `CMD_SET_CLOCK_COLOR`
+- เขียนโค้ด Pascal ให้ครบ: open serial, build frame, checksum, send frame, read ACK frame, convert PNG to RGB565, chunk sender, RGB888-to-RGB565 สำหรับ clock color
 - ถ้าใช้ library ภายนอก ให้บอกขั้นตอนติดตั้งบน macOS อย่างละเอียด

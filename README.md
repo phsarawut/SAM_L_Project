@@ -73,12 +73,34 @@ ls /dev/cu.usbmodem*
 ```
 
 Use that `/dev/cu.usbmodemXXXX` port in the Lazarus app. DTR and baud rate are
-not used by the firmware transport. The existing binary protocol is unchanged;
-Ping should return:
+not used by the firmware transport. Ping should return:
 
 ```text
 A5 5A FF 01 00 00 00
 ```
+
+Protocol frame:
+
+```text
+A5 5A CMD LEN_LO LEN_HI PAYLOAD CHECKSUM
+CHECKSUM = (CMD + LEN_LO + LEN_HI + every payload byte) & 0xFF
+ACK CMD  = CMD | 0x80
+ACK payload = one status byte
+```
+
+Supported commands:
+
+```text
+0x01 CMD_SET_TIME          payload: year month day hour minute second
+0x10 CMD_BG_BEGIN          payload: width_le16 height_le16
+0x11 CMD_BG_DATA           payload: RGB565 big-endian, even length, max 256 bytes
+0x12 CMD_BG_END            payload: empty
+0x20 CMD_SET_CLOCK_COLOR   payload: RGB565 big-endian, 2 bytes
+0x7F CMD_PING              payload: empty
+```
+
+Clock digits use black for inactive seven-segment bars. `CMD_SET_CLOCK_COLOR`
+changes the active time/date digits, colons, and date separators.
 
 ### Debug with VS Code
 
