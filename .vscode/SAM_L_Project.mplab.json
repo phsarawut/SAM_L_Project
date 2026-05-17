@@ -1,0 +1,58 @@
+{
+    "version": "1.9",
+    "configurations": [
+        {
+            "name": "default",
+            "id": "",
+            "device": "ATSAML21J18B",
+            "imagePath": "./out/SAM_L_Project/default.elf",
+            "toolProperties": "default-tool-base",
+            "tool": "Simulator",
+            "packs": [
+                {
+                    "name": "SAML21_DFP",
+                    "vendor": "Microchip",
+                    "version": "3.8.229"
+                },
+                {
+                    "name": "CMSIS",
+                    "vendor": "ARM",
+                    "version": "6.3.0"
+                }
+            ],
+            "fileSet": "default",
+            "toolchain": "default-XC32"
+        }
+    ],
+    "propertyGroups": [
+        {
+            "name": "default-XC32",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:xc32@5.10",
+            "properties": {}
+        },
+        {
+            "name": "default-tool-base",
+            "type": "tool",
+            "properties": {}
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "default",
+            "files": [
+                "main.c",
+                "app/**/*",
+                "bsp/gpio.*",
+                "bsp/spi.*",
+                "bsp/usb_cdc.*",
+                "config/**/*",
+                "drivers/**/*",
+                "system/**/*",
+                "device/**/*",
+                "openocd/**/*",
+                "README.md"
+            ]
+        }
+    ]
+}

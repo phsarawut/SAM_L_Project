@@ -1,0 +1,94 @@
+#include "spi.h"
+
+#include "../config/board_config.h"
+#include "saml21j18b.h"
+
+#define SERCOM0_SPI_BAUD 0u
+#define SERCOM0_GCLK_GENERATOR GCLK_PCHCTRL_GEN_GCLK2
+#define PORT_PMUX_FUNC_D 3u
+
+static void spi0_wait_sync(uint32_t mask)
+{
+    while ((SERCOM0_REGS->SPIM.SERCOM_SYNCBUSY & mask) != 0u) {
+    }
+}
+
+static void spi0_configure_pins(void)
+{
+    PORT_REGS->GROUP[LCD_PORT_A].PORT_PINCFG[LCD_MOSI_PIN] = PORT_PINCFG_PMUXEN_Msk;
+    PORT_REGS->GROUP[LCD_PORT_A].PORT_PINCFG[LCD_SCK_PIN] = PORT_PINCFG_PMUXEN_Msk;
+
+    PORT_REGS->GROUP[LCD_PORT_A].PORT_PMUX[LCD_MOSI_PIN / 2u] =
+        (uint8_t)((PORT_PMUX_FUNC_D << PORT_PMUX_PMUXE_Pos) |
+                  (PORT_PMUX_FUNC_D << PORT_PMUX_PMUXO_Pos));
+}
+
+static void dfll48m_enable(void)
+{
+    while ((OSCCTRL_REGS->OSCCTRL_STATUS & OSCCTRL_STATUS_DFLLRDY_Msk) == 0u) {
+    }
+
+    OSCCTRL_REGS->OSCCTRL_DFLLCTRL = 0u;
+    while ((OSCCTRL_REGS->OSCCTRL_STATUS & OSCCTRL_STATUS_DFLLRDY_Msk) == 0u) {
+    }
+
+    OSCCTRL_REGS->OSCCTRL_DFLLCTRL = OSCCTRL_DFLLCTRL_ENABLE_Msk;
+    while ((OSCCTRL_REGS->OSCCTRL_STATUS & OSCCTRL_STATUS_DFLLRDY_Msk) == 0u) {
+    }
+}
+
+void spi0_init(void)
+{
+    MCLK_REGS->MCLK_APBCMASK |= MCLK_APBCMASK_SERCOM0_Msk;
+
+    dfll48m_enable();
+
+    GCLK_REGS->GCLK_GENCTRL[2] =
+        GCLK_GENCTRL_SRC_DFLL48M |
+        GCLK_GENCTRL_GENEN_Msk;
+    while ((GCLK_REGS->GCLK_SYNCBUSY & GCLK_SYNCBUSY_GENCTRL2_Msk) != 0u) {
+    }
+
+    GCLK_REGS->GCLK_PCHCTRL[SERCOM0_GCLK_ID_CORE] =
+        SERCOM0_GCLK_GENERATOR | GCLK_PCHCTRL_CHEN_Msk;
+    GCLK_REGS->GCLK_PCHCTRL[SERCOM0_GCLK_ID_SLOW] =
+        GCLK_PCHCTRL_GEN_GCLK0 | GCLK_PCHCTRL_CHEN_Msk;
+
+    spi0_configure_pins();
+
+    SERCOM0_REGS->SPIM.SERCOM_CTRLA = SERCOM_SPIM_CTRLA_SWRST_Msk;
+    spi0_wait_sync(SERCOM_SPIM_SYNCBUSY_SWRST_Msk);
+
+    SERCOM0_REGS->SPIM.SERCOM_CTRLA =
+        SERCOM_SPIM_CTRLA_MODE_SPI_MASTER |
+        SERCOM_SPIM_CTRLA_DOPO_PAD1 |
+        SERCOM_SPIM_CTRLA_DIPO_PAD0;
+
+    SERCOM0_REGS->SPIM.SERCOM_CTRLB = SERCOM_SPIM_CTRLB_CHSIZE_8_BIT;
+    spi0_wait_sync(SERCOM_SPIM_SYNCBUSY_CTRLB_Msk);
+
+    SERCOM0_REGS->SPIM.SERCOM_BAUD = SERCOM0_SPI_BAUD;
+
+    SERCOM0_REGS->SPIM.SERCOM_CTRLA |= SERCOM_SPIM_CTRLA_ENABLE_Msk;
+    spi0_wait_sync(SERCOM_SPIM_SYNCBUSY_ENABLE_Msk);
+}
+
+void spi0_write8(uint8_t data)
+{
+    while ((SERCOM0_REGS->SPIM.SERCOM_INTFLAG & SERCOM_SPIM_INTFLAG_DRE_Msk) == 0u) {
+    }
+
+    SERCOM0_REGS->SPIM.SERCOM_DATA = data;
+}
+
+void spi0_write16(uint16_t data)
+{
+    spi0_write8((uint8_t)(data >> 8u));
+    spi0_write8((uint8_t)data);
+}
+
+void spi0_wait_idle(void)
+{
+    while ((SERCOM0_REGS->SPIM.SERCOM_INTFLAG & SERCOM_SPIM_INTFLAG_TXC_Msk) == 0u) {
+    }
+}

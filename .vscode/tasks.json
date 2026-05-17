@@ -1,0 +1,84 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "RTC: sync Mac time",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "-DOUTPUT=${workspaceFolder}/config/rtc_mac_time.h",
+        "-P",
+        "${workspaceFolder}/cmake/generate_rtc_mac_time.cmake"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "CMake: configure",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--preset",
+        "xc32-debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "CMake: build",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "xc32-debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "dependsOn": [
+        "RTC: sync Mac time",
+        "CMake: configure"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "OpenOCD: flash",
+      "type": "shell",
+      "command": "openocd",
+      "args": [
+        "-f",
+        "${workspaceFolder}/openocd/atsaml21-xpro-edbg.cfg",
+        "-c",
+        "program ${workspaceFolder}/out/SAM_L_Project/default.elf verify reset exit"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": "CMake: build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Serial: monitor",
+      "type": "shell",
+      "command": "sh",
+      "args": [
+        "-lc",
+        "screen /dev/tty.usbmodem* 115200"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

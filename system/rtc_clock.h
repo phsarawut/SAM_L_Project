@@ -1,0 +1,19 @@
+#ifndef RTC_CLOCK_H
+#define RTC_CLOCK_H
+
+#include <stdint.h>
+
+typedef struct {
+    uint8_t second;
+    uint8_t minute;
+    uint8_t hour;
+    uint8_t day;
+    uint8_t month;
+    uint8_t year;
+} rtc_time_t;
+
+void rtc_clock_init(void);
+void rtc_clock_set_time(const rtc_time_t *time);
+void rtc_clock_get_time(rtc_time_t *time);
+
+#endif

@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ATSAML21J18B: OpenOCD EDBG",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "openocd",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/out/SAM_L_Project/default.elf",
+      "device": "ATSAML21J18B",
+      "interface": "swd",
+      "runToEntryPoint": "main",
+      "preLaunchTask": "CMake: build",
+      "openOCDPath": "/opt/homebrew/bin/openocd",
+      "gdbPath": "/opt/homebrew/bin/arm-none-eabi-gdb",
+      "armToolchainPath": "/Applications/microchip/xc32/v5.10/bin",
+      "toolchainPrefix": "xc32",
+      "objdumpPath": "/Applications/microchip/xc32/v5.10/bin/xc32-objdump",
+      "configFiles": [
+        "${workspaceFolder}/openocd/atsaml21-xpro-edbg.cfg"
+      ],
+      "svdFile": "${env:HOME}/.mchp_packs/Microchip/SAML21_DFP/3.8.229/saml21b/svd/ATSAML21J18B.svd",
+      "showDevDebugOutput": "raw",
+      "postLaunchCommands": [
+        "monitor reset halt"
+      ]
+    }
+  ]
+}

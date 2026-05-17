@@ -1,0 +1,14 @@
+{
+    "mplab.clangd.compileCommandsDir": "${workspaceFolder}/_build/xc32-debug",
+    "mplab.clangd.path": "/Applications/microchip/xc32/v5.10/bin/xc32-clangd",
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "cmake.sourceDirectory": "${workspaceFolder}",
+    "cmake.configurePreset": "xc32-debug",
+    "cmake.buildPreset": "xc32-debug",
+    "memory-inspector.debugTypes": [
+        "arm-debugger",
+        "embedded-debug",
+        "gdb",
+        "mplab-core-da"
+    ]
+}

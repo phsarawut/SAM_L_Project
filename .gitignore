@@ -1,0 +1,28 @@
+.DS_Store
+
+# Build outputs
+_build/
+out/
+*.elf
+*.hex
+*.bin
+*.map
+*.xml
+
+# Generated local timestamp header
+config/rtc_mac_time.h
+
+# Editor noise
+*.swp
+*.swo
+
+.generated_files/
+build/
+dist/
+nbproject/
+Makefile*
+Package-*
+private/
+!cmake/**/user.cmake
+cmake/**/.generated/*
+cmake/**/CMake*

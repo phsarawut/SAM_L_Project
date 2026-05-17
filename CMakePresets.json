@@ -1,0 +1,21 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "xc32-debug",
+      "displayName": "XC32 Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/_build/xc32-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "xc32-debug",
+      "configurePreset": "xc32-debug"
+    }
+  ]
+}
