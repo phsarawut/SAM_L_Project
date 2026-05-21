@@ -72,7 +72,7 @@ target_include_directories(default PRIVATE
 target_compile_options(default PRIVATE
     ${XC32_MCU_FLAGS}
     -g3
-    -O0
+    -O2
     -ffunction-sections
     -fdata-sections
 )

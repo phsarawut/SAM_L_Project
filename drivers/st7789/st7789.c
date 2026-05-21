@@ -50,7 +50,8 @@ void st7789_begin_data_stream(void)
 
 void st7789_end_data_stream(void)
 {
-    spi0_wait_idle();
+    spi0_dma_wait();   /* complete any pending DMA transfer */
+    spi0_wait_idle();  /* ensure shift register is empty for polling-mode writes */
     lcd_cs_high();
 }
 
@@ -61,11 +62,14 @@ void st7789_write_data16_stream(uint16_t data)
 
 void st7789_write_pixels_be_stream(const uint8_t *data, uint16_t byte_count)
 {
-    while (byte_count >= 2u) {
-        spi0_write8(*data++);
-        spi0_write8(*data++);
-        byte_count = (uint16_t)(byte_count - 2u);
+    if (byte_count == 0u) {
+        return;
     }
+    /* Wait for any previous DMA chunk to finish, then kick off the next one.
+     * CPU is free to run host_comm_task() between these calls, overlapping
+     * USB receive with SPI transmit. */
+    spi0_dma_wait();
+    spi0_write_dma(data, byte_count);
 }
 
 void st7789_set_window(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
