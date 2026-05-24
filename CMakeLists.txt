@@ -49,6 +49,7 @@ add_executable(default
     app/host_comm.c
     bsp/gpio.c
     bsp/spi.c
+    bsp/uart.c
     bsp/usb_cdc.c
     drivers/st7789/st7789.c
     main.c

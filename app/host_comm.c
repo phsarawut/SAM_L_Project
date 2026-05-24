@@ -1,8 +1,10 @@
 #include "host_comm.h"
 
 #include <stdint.h>
+#include <stdio.h>
 
 #include "../bsp/gpio.h"
+#include "../bsp/uart.h"
 #include "../bsp/usb_cdc.h"
 #include "../config/board_config.h"
 #include "../system/rtc_clock.h"
@@ -51,9 +53,9 @@ static volatile uint8_t debug_last_checksum_received;
 
 static void host_send_frame(uint8_t command, const uint8_t *payload, uint16_t length)
 {
+    static uint8_t frame[5u + HOST_COMM_MAX_PAYLOAD + 1u];
     uint8_t checksum;
     uint16_t i;
-    uint8_t frame[5u + HOST_COMM_MAX_PAYLOAD + 1u];
 
     if (length > HOST_COMM_MAX_PAYLOAD) {
         return;
@@ -75,7 +77,7 @@ static void host_send_frame(uint8_t command, const uint8_t *payload, uint16_t le
     usb_cdc_write(frame, (uint16_t)(6u + length));
 }
 
-void send_ack(uint8_t command, uint8_t status)
+static void send_ack(uint8_t command, uint8_t status)
 {
     uint8_t payload = status;
 
@@ -85,25 +87,48 @@ void send_ack(uint8_t command, uint8_t status)
 static void handle_set_time(const uint8_t *payload, uint16_t length)
 {
     rtc_time_t time;
+    char buf[80];
+    int  len;
 
     if (length != 6u) {
         send_ack(HOST_CMD_SET_TIME, HOST_STATUS_BAD_LENGTH);
         return;
     }
 
-    time.year = payload[0];
-    time.month = payload[1];
-    time.day = payload[2];
-    time.hour = payload[3];
+    time.year   = payload[0];
+    time.month  = payload[1];
+    time.day    = payload[2];
+    time.hour   = payload[3];
     time.minute = payload[4];
     time.second = payload[5];
 
-    if ((time.year > 99u) ||
-        (time.month < 1u) || (time.month > 12u) ||
-        (time.day < 1u) || (time.day > 31u) ||
-        (time.hour > 23u) || (time.minute > 59u) || (time.second > 59u)) {
+    /* Reject implausible or out-of-range values before touching the RTC.
+     * year < RTC_YEAR_MIN catches host encoding bugs such as sending the
+     * raw calendar year (2026) or a wrong epoch offset (year=5 for 2005)
+     * instead of the expected offset-from-2000 value (26 for 2026). */
+    if ((time.year < RTC_YEAR_MIN) || (time.year > 99u) ||
+        (time.month < 1u)  || (time.month > 12u) ||
+        (time.day < 1u)    || (time.day > 31u)   ||
+        (time.hour > 23u)  || (time.minute > 59u) || (time.second > 59u)) {
+        len = snprintf(buf, sizeof(buf),
+                       "[rtc] SET_TIME REJECT: yr=%u mo=%u dy=%u %02u:%02u:%02u\r\n",
+                       (unsigned)time.year,   (unsigned)time.month,
+                       (unsigned)time.day,    (unsigned)time.hour,
+                       (unsigned)time.minute, (unsigned)time.second);
+        if (len > 0) {
+            uart3_write((const uint8_t *)buf, (uint16_t)len);
+        }
         send_ack(HOST_CMD_SET_TIME, HOST_STATUS_BAD_ARG);
         return;
+    }
+
+    len = snprintf(buf, sizeof(buf),
+                   "[rtc] SET_TIME: 20%02u-%02u-%02u %02u:%02u:%02u\r\n",
+                   (unsigned)time.year,   (unsigned)time.month,
+                   (unsigned)time.day,    (unsigned)time.hour,
+                   (unsigned)time.minute, (unsigned)time.second);
+    if (len > 0) {
+        uart3_write((const uint8_t *)buf, (uint16_t)len);
     }
 
     rtc_clock_set_time(&time);

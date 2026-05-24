@@ -3,7 +3,7 @@
 #include "../config/board_config.h"
 #include "saml21j18b.h"
 
-#define HOST_UART_GCLK_GENERATOR GCLK_PCHCTRL_GEN_GCLK2
+#define HOST_UART_GCLK_GENERATOR HOST_UART_GCLK_GEN
 #define PORT_PMUX_FUNC_C 2u
 
 static void uart3_wait_sync(uint32_t mask)

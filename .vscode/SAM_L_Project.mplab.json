@@ -51,7 +51,8 @@
                 "system/**/*",
                 "device/**/*",
                 "openocd/**/*",
-                "README.md"
+                "README.md",
+                "bsp/uart.c"
             ]
         }
     ]

@@ -381,7 +381,7 @@ void display_app_task(void)
         break;
 
     case DISPLAY_STATE_FILL_RUN: {
-        uint32_t chunk = 4096u; //= 512u;
+        uint32_t chunk = 4096u;
         uint32_t total_pixels = LCD_WIDTH * LCD_HEIGHT;
 
         while ((chunk-- != 0u) && (pixel_index < total_pixels)) {

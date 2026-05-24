@@ -59,7 +59,26 @@
         "-f",
         "${workspaceFolder}/openocd/atsaml21-xpro-edbg.cfg",
         "-c",
-        "program ${workspaceFolder}/out/SAM_L_Project/default.elf verify reset exit"
+        "program ${workspaceFolder}/out/SAM_L_Project/default.hex verify reset exit"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": "CMake: build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Flash Permanent ATSAML21",
+      "type": "shell",
+      "command": "openocd",
+      "args": [
+        "-f",
+        "${workspaceFolder}/openocd/atsaml21-xpro-edbg.cfg",
+        "-c", "init",
+        "-c", "reset halt",
+        "-c", "program ${workspaceFolder}/out/SAM_L_Project/default.hex verify",
+        "-c", "reset run",
+        "-c", "shutdown"
       ],
       "options": {
         "cwd": "${workspaceFolder}"

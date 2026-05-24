@@ -1,8 +1,6 @@
 #ifndef BOARD_CONFIG_H
 #define BOARD_CONFIG_H
 
-#include <stdint.h>
-
 #define CPU_CLOCK_HZ 48000000u
 
 #define LED0_PORT_GROUP 1u
@@ -41,5 +39,14 @@
 #define RTC_INITIAL_HOUR   12u
 #define RTC_INITIAL_MINUTE 0u
 #define RTC_INITIAL_SECOND 0u
+
+/* EDBG Virtual COM Port — SERCOM3, PA22 (TX) / PA23 (RX), function C.
+ * Connect the DEBUG USB port to the Mac; the port appears as /dev/cu.usbmodem*.
+ * GCLK0 (48 MHz) is used as the SERCOM3 clock source. */
+#define HOST_UART_PORT_GROUP  0u
+#define HOST_UART_TX_PIN      22u
+#define HOST_UART_RX_PIN      23u
+#define HOST_UART_BAUD_RATE   115200u
+#define HOST_UART_GCLK_GEN    GCLK_PCHCTRL_GEN_GCLK0
 
 #endif
